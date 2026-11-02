@@ -7,6 +7,6 @@ export const getAllIncidents = async () => {
 }
 
 export const getIncidentByID = async (id: number) => {
-    const response  = await api.get<Incident[]>(`/${id}`)
+    const response  = await api.get<Incident>(`/${id}`)
     return response.data
 }

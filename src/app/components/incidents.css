@@ -1,0 +1,71 @@
+.incident-table-container {
+  width: 100%;
+  overflow-x: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-size: 13px;
+  color: #333333;
+}
+
+.incident-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+/* Encabezados */
+.incident-table th {
+  font-weight: 400;
+  color: #555555;
+  padding: 10px 12px;
+  border-bottom: 1px solid #d1d5db;
+  background-color: #ffffff;
+}
+
+/* Filas */
+.incident-table tbody tr {
+  cursor: pointer;
+  border-bottom: 1px solid #eef2f5;
+  transition: background-color 0.15s ease;
+}
+
+/* Filas alternadas (Efecto Zebra) */
+.incident-table tbody tr:nth-child(even) {
+  background-color: #f4f8f9;
+}
+
+.incident-table tbody tr:nth-child(odd) {
+  background-color: #ffffff;
+}
+
+/* Hover al pasar el ratón */
+.incident-table tbody tr:hover {
+  background-color: #e5f1f5;
+}
+
+/* Celdas */
+.incident-table td {
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+/* Columna Número (Estilo enlace azul) */
+.incident-table td.incident-number {
+  color: #0076a8;
+  font-weight: 500;
+}
+
+.incident-table td.incident-number:hover {
+  text-decoration: underline;
+}
+
+/* Columna Fecha */
+.incident-table td.incident-opened {
+  color: #444444;
+  width: 180px;
+}
+
+/* Columna Descripción */
+.incident-table td.incident-description {
+  color: #333333;
+  width: 100%;
+}
