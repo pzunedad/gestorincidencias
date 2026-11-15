@@ -1,20 +1,20 @@
 "use client";
 
+import "./incidents.css";
 import { Incident } from "@/app/types/types";
 import { useRouter } from "next/navigation";
-import "./incidents.css"
+import { calcularPrioridad, getEstadoDeadline } from "../lib/api/prioridadIncidencia";
 
 type Props = {
-  incidencia: Incident[]
-}
+  incidencia: Incident[];
+};
 
-const Incidencias = ({incidencia}: Props) => {
-
-  const router = useRouter()
+const Incidencias = ({ incidencia }: Props) => {
+  const router = useRouter();
 
   const handleClick = (id: number) => {
-    router.push(`/incidente/${id}`)
-  }
+    router.push(`/incidente/${id}`);
+  };
 
   return (
     <div className="incident-table-container">
@@ -24,20 +24,57 @@ const Incidencias = ({incidencia}: Props) => {
             <th>Number</th>
             <th>Opened</th>
             <th>Short description</th>
+            <th>Priority</th>
+            <th>Resolution status</th>
           </tr>
         </thead>
+
         <tbody>
-          {incidencia.map((item) => (
-            <tr key={item.sys_id} onClick={() => handleClick(item.sys_id)}>
-              <td className="incident-number">{item.number}</td>
-              <td className="incident-opened">{item.opened_at ? new Date(item.opened_at).toLocaleDateString() : ""}</td>
-              <td className="incident-description">{item.short_description}</td>
-            </tr>
-          ))}
+          {incidencia.map((item) => {
+            const priority = calcularPrioridad(
+              item.impact,
+              item.urgency
+            );
+
+            const deadlineStatus = getEstadoDeadline(item);
+
+            return (
+              <tr
+                key={item.sys_id}
+                onClick={() => handleClick(item.sys_id)}
+              >
+                <td className="incident-number">
+                  {item.number}
+                </td>
+
+                <td className="incident-opened">
+                  {item.opened_at
+                    ? new Date(
+                        item.opened_at
+                      ).toLocaleDateString("es-ES")
+                    : ""}
+                </td>
+
+                <td className="incident-description">
+                  {item.short_description}
+                </td>
+
+                <td>
+                  {priority !== null
+                    ? `P${priority}`
+                    : "Sin prioridad"}
+                </td>
+
+                <td>
+                  {deadlineStatus}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
-  )
+  );
 };
 
 export default Incidencias;
