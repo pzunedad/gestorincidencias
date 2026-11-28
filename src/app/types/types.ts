@@ -11,9 +11,11 @@ export type Incident = {
     subcategory:       string;
     caller_id:         string;
     opened_at:         Date;
-    closed_at:         Date;
+    closed_at:         Date | null;
     assignment_group:  string;
     assigned_to:       string;
     comments:          string;
     close_notes:       string;
 }
+
+export type NewIncident = Omit<Incident, "sys_id">;

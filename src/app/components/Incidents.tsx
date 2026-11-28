@@ -3,21 +3,35 @@
 import "./incidents.css";
 import { Incident } from "@/app/types/types";
 import { useRouter } from "next/navigation";
-import { calcularPrioridad, getEstadoDeadline } from "../lib/api/prioridadIncidencia";
+import {calcularPrioridad,getEstadoDeadline} from "../lib/api/prioridadIncidencia";
+import NuevaIncidencia from "./newIncident";
 
 type Props = {
   incidencia: Incident[];
 };
 
-const Incidencias = ({ incidencia }: Props) => {
+const Incidencias = ({ incidencia}: Props) => {
   const router = useRouter();
 
   const handleClick = (id: number) => {
     router.push(`/incidente/${id}`);
   };
 
+  const handleNuevaIncidencia = () => {
+    router.push("/incidente/nuevo");
+  };
+
   return (
     <div className="incident-table-container">
+
+      <button
+        type="button"
+        className="btn-nueva-incidencia"
+        onClick={handleNuevaIncidencia}
+      >
+        + Nueva incidencia
+      </button>
+
       <table className="incident-table">
         <thead>
           <tr>
@@ -49,9 +63,8 @@ const Incidencias = ({ incidencia }: Props) => {
 
                 <td className="incident-opened">
                   {item.opened_at
-                    ? new Date(
-                        item.opened_at
-                      ).toLocaleDateString("es-ES")
+                    ? new Date(item.opened_at)
+                        .toLocaleDateString("es-ES")
                     : ""}
                 </td>
 
@@ -73,6 +86,7 @@ const Incidencias = ({ incidencia }: Props) => {
           })}
         </tbody>
       </table>
+
     </div>
   );
 };
