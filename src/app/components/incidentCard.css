@@ -11,14 +11,14 @@
     line-height: 1.5;
 }
 
-
 .incident-card hr {
     border: 0;
     border-top: 1px solid #e2e8f0;
     margin: 20px 0;
 }
 
-/* Header */
+/* Cabecera */
+
 .incident-card header small {
     display: block;
     font-size: 12px;
@@ -41,7 +41,8 @@
     color: #475569;
 }
 
-/* Titulares de Secciones */
+/* Titulares de secciones */
+
 .incident-card h3 {
     margin: 0 0 8px 0;
     font-size: 17px;
@@ -64,7 +65,8 @@
     color: #334155;
 }
 
-/* Asignación y Personas (dl, dt, dd) */
+/* Asignación y personas */
+
 .incident-card dl {
     display: grid;
     grid-template-columns: 180px 1fr;
@@ -81,7 +83,8 @@
     color: #0f172a;
 }
 
-/* Listas de Detalles */
+/* Listas de detalles */
+
 .incident-card ul {
     list-style: none;
     padding: 0;
@@ -99,7 +102,8 @@
     font-size: 13px;
 }
 
-/* Seguimiento y Cierre */
+/* Seguimiento y cierre */
+
 .incident-card section div {
     background-color: #f8fafc;
     border-left: 4px solid #0f766e;
@@ -119,7 +123,8 @@
     margin: 0;
 }
 
-/* Alineación de la cabecera y el botón volver */
+/* Alineación de la cabecera */
+
 .card-header-wrapper {
     display: flex;
     justify-content: space-between;
@@ -127,11 +132,19 @@
     gap: 16px;
 }
 
-/* Estilo del botón */
-.back-btn {
-    background-color: #f1f5f9;
-    color: #334155;
-    border: 1px solid #cbd5e1;
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Estilo común de los botones */
+
+.back-btn,
+.delete-btn,
+.confirm-btn,
+.cancel-btn {
+    border: 1px solid transparent;
     border-radius: 6px;
     padding: 6px 14px;
     font-size: 13px;
@@ -140,7 +153,78 @@
     transition: all 0.2s ease;
 }
 
-.back-btn:hover {
+/* Botón volver */
+
+.back-btn {
+    background-color: #f1f5f9;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+.back-btn:hover:not(:disabled) {
     background-color: #e2e8f0;
     color: #0f172a;
+}
+
+/* Botón eliminar incidencia */
+
+.delete-btn {
+    background-color: #dc2626;
+    color: #ffffff;
+    border-color: #b91c1c;
+}
+
+.delete-btn:hover:not(:disabled) {
+    background-color: #b91c1c;
+}
+
+/* Contenedor de confirmación */
+
+.delete-confirmation {
+    margin-top: 20px;
+    padding: 16px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+}
+
+.delete-confirmation p {
+    color: #991b1b;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* Botón Sí */
+
+.confirm-btn {
+    background-color: #15803d;
+    color: #ffffff;
+    border-color: #166534;
+    margin-right: 10px;
+}
+
+.confirm-btn:hover:not(:disabled) {
+    background-color: #166534;
+}
+
+/* Botón No */
+
+.cancel-btn {
+    background-color: #dc2626;
+    color: #ffffff;
+    border-color: #b91c1c;
+}
+
+.cancel-btn:hover:not(:disabled) {
+    background-color: #b91c1c;
+}
+
+/* Botones deshabilitados */
+
+.back-btn:disabled,
+.delete-btn:disabled,
+.confirm-btn:disabled,
+.cancel-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }

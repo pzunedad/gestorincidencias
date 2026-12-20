@@ -1,21 +1,31 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Incident } from "../types/types";
+import { borrarIncidencia } from "../lib/api/utils";
 import {
   calcularPrioridad,
   getResolutorHoras,
   getDeadline,
   getEstadoDeadline
-} from "../lib/api/prioridadIncidencia"
+} from "../lib/api/prioridadIncidencia";
+import { puedeEditarIncidencia } from "../lib/api/estadosIncidencias";
+import UpdateIncident from "./updateIncident";
 import "./incidentCard.css";
 
 type Props = {
   incidencia: Incident;
+  onUpdated: (incidencia: Incident) => void;
 };
 
-const IncidentCard = ({ incidencia }: Props) => {
+const IncidentCard = ({ incidencia, onUpdated }: Props) => {
   const router = useRouter();
+
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false);
+  const [eliminando, setEliminando] = useState(false);
+  const [errorBorrado, setErrorBorrado] = useState("");
+  const [editando, setEditando] = useState(false);
 
   const priority = calcularPrioridad(
     incidencia.impact,
@@ -32,6 +42,19 @@ const IncidentCard = ({ incidencia }: Props) => {
     router.back();
   };
 
+  const handleEliminarIncidencia = async () => {
+    setEliminando(true);
+    setErrorBorrado("");
+
+    try {
+      await borrarIncidencia(incidencia.sys_id);
+      router.replace("/");
+    } catch {
+      setErrorBorrado("No se pudo eliminar la incidencia");
+      setEliminando(false);
+    }
+  };
+
   const formatDate = (date: string | Date | null) => {
     if (!date) return "N/A";
 
@@ -42,9 +65,24 @@ const IncidentCard = ({ incidencia }: Props) => {
     return parsedDate.toLocaleString("es-ES");
   };
 
+  if (editando) {
+    return (
+      <UpdateIncident
+        incidencia={incidencia}
+        onUpdated={(incidenciaActualizada) => {
+          onUpdated(incidenciaActualizada);
+          setEditando(false);
+        }}
+        onCancel={() => setEditando(false)}
+      />
+    );
+  }
+
   return (
     <div className="incident-card">
+
       <header className="card-header-wrapper">
+
         <div>
           <small>
             {incidencia.category} / {incidencia.subcategory}
@@ -62,14 +100,76 @@ const IncidentCard = ({ incidencia }: Props) => {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleGoBack}
-          className="back-btn"
-        >
-          ← Volver
-        </button>
+        <div className="card-actions">
+
+          <button
+            type="button"
+            onClick={handleGoBack}
+            className="back-btn"
+            disabled={eliminando}
+          >
+            ← Volver
+          </button>
+
+          {puedeEditarIncidencia(incidencia.state) && (
+            <button
+              type="button"
+              className="back-btn"
+              onClick={() => setEditando(true)}
+              disabled={eliminando || confirmarBorrado}
+            >
+              Actualizar incidencia
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="delete-btn"
+            onClick={() => setConfirmarBorrado(true)}
+            disabled={confirmarBorrado || eliminando}
+          >
+            Eliminar incidencia
+          </button>
+
+        </div>
+
       </header>
+
+      {confirmarBorrado && (
+        <div className="delete-confirmation">
+
+          <p>
+            ¿Estás seguro de que quieres eliminar
+            la incidencia {incidencia.number}?
+          </p>
+
+          <button
+            type="button"
+            className="confirm-btn"
+            onClick={handleEliminarIncidencia}
+            disabled={eliminando}
+          >
+            {eliminando ? "Eliminando..." : "Sí"}
+          </button>
+
+          <button
+            type="button"
+            className="cancel-btn"
+            onClick={() => {
+              setConfirmarBorrado(false);
+              setErrorBorrado("");
+            }}
+            disabled={eliminando}
+          >
+            No
+          </button>
+
+        </div>
+      )}
+
+      {errorBorrado && (
+        <p role="alert">{errorBorrado}</p>
+      )}
 
       <hr />
 
@@ -81,6 +181,7 @@ const IncidentCard = ({ incidencia }: Props) => {
       <hr />
 
       <section>
+
         <h4>Información de asignación</h4>
 
         <dl>
@@ -93,11 +194,13 @@ const IncidentCard = ({ incidencia }: Props) => {
           <dt><strong>Asignado a:</strong></dt>
           <dd>{incidencia.assigned_to || "N/A"}</dd>
         </dl>
+
       </section>
 
       <hr />
 
       <section>
+
         <h4>Detalles y fechas</h4>
 
         <ul>
@@ -119,11 +222,13 @@ const IncidentCard = ({ incidencia }: Props) => {
             {formatDate(incidencia.closed_at)}
           </li>
         </ul>
+
       </section>
 
       <hr />
 
       <section>
+
         <h4>Control de resolución</h4>
 
         <p>
@@ -156,6 +261,7 @@ const IncidentCard = ({ incidencia }: Props) => {
             tiempo objetivo de resolución.
           </p>
         )}
+
       </section>
 
       {(incidencia.comments || incidencia.close_notes) && (
@@ -163,12 +269,16 @@ const IncidentCard = ({ incidencia }: Props) => {
           <hr />
 
           <section>
+
             <h4>Seguimiento y cierre</h4>
 
             {incidencia.comments && (
               <div>
                 <strong>Comentarios:</strong>
-                <p>{incidencia.comments}</p>
+
+                <p style={{ whiteSpace: "pre-wrap" }}>
+                  {incidencia.comments}
+                </p>
               </div>
             )}
 
@@ -178,9 +288,11 @@ const IncidentCard = ({ incidencia }: Props) => {
                 <p>{incidencia.close_notes}</p>
               </div>
             )}
+
           </section>
         </>
       )}
+
     </div>
   );
 };
